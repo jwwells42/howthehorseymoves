@@ -7,12 +7,8 @@
   import RouteTrail from './RouteTrail.svelte';
   import { playSound } from '$lib/state/sound';
   import { EMPTY_BOARD, type SquareId } from '$lib/logic/types';
+  import { getValidMoves } from '$lib/logic/moves';
   import { MARK, highlight } from '$lib/board-marks';
-
-  const KNIGHT_OFFSETS = [
-    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-    [1, -2], [1, 2], [2, -1], [2, 1],
-  ];
 
   function isValidSquare(sq: string): boolean {
     if (sq.length !== 2) return false;
@@ -28,12 +24,7 @@
   }
 
   function getKnightMoves(sq: string): string[] {
-    const f = sq.charCodeAt(0) - 97;
-    const r = parseInt(sq[1]) - 1;
-    return KNIGHT_OFFSETS
-      .map(([df, dr]) => [f + df, r + dr])
-      .filter(([nf, nr]) => nf >= 0 && nf <= 7 && nr >= 0 && nr <= 7)
-      .map(([nf, nr]) => String.fromCharCode(97 + nf) + (nr + 1));
+    return getValidMoves('N', sq as SquareId, EMPTY_BOARD, 'w');
   }
 
   function shortestPath(from: string, to: string): number {

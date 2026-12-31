@@ -48,3 +48,14 @@ Previous agents have reinvented existing components. Before writing new code, fi
 | Add an endgame trainer | `src/lib/components/endgame/` + `src/lib/logic/endgame.ts`, `kpk-bitbase.ts`. |
 
 Routes in `src/routes/` should be thin: load data, render components from `src/lib/components/`. Business logic belongs in `src/lib/`, not in `+page.svelte` files.
+
+## Coordinate conventions — read before touching square math
+
+Two rank conventions exist in this codebase. **Do not mix them.**
+
+| Module | Convention | `[0,0]` = |
+|---|---|---|
+| `src/lib/logic/` (types, moves, attacks, bot, pgn, endgame) | rank 8 = index 0 (FEN order, same as chess.js) | a8 |
+| `src/lib/components/blindfold/` | rank 1 = index 0 (visual order, same as lichess) | a1 |
+
+Both are internally consistent. The public API (`getValidMoves`, `getLegalMoves`, `applyMove`, `parseFen`) accepts and returns `SquareId` strings (`"e4"`), so callers never see the internal convention. Only touch raw `[file, rank]` coordinates within a single module, and match that module's existing convention. See the comment on `squareToCoords` in `types.ts` for details.

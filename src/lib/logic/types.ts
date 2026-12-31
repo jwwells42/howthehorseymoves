@@ -12,6 +12,8 @@ export type Rank = "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8";
 export type SquareId = `${File}${Rank}`;
 
 export const FILES: File[] = ["a", "b", "c", "d", "e", "f", "g", "h"];
+/* RANKS is ordered to match the internal coordinate convention (rank 8 = index 0).
+   See the comment on squareToCoords below for why. */
 export const RANKS: Rank[] = ["8", "7", "6", "5", "4", "3", "2", "1"];
 
 export interface BoardState {
@@ -20,6 +22,27 @@ export interface BoardState {
   castlingRights?: { K: boolean; Q: boolean; k: boolean; q: boolean };
 }
 
+/**
+ * Coordinate convention used throughout the chess engine:
+ *
+ *   [file, rank] where file 0-7 (a=0, h=7) and rank 0-7 (8=0, 1=7).
+ *
+ * This matches FEN string reading order (rank 8 is listed first) and is the
+ * same convention used by chess.js. It is NOT the lichess/Stockfish convention
+ * (a1=0, rank 1 at index 0), which the blindfold trainers in
+ * src/lib/components/blindfold/ use internally.
+ *
+ * Both conventions are internally consistent within their respective modules.
+ * The public API (getValidMoves, getLegalMoves, parseFen, applyMove, etc.)
+ * accepts and returns SquareId strings ("e4", "a1"), so callers never need
+ * to know which internal convention is used.
+ *
+ * If you are writing code that works with raw [file, rank] coordinates:
+ *   - In src/lib/logic/ → use this convention (rank 8 = 0)
+ *   - In src/lib/components/blindfold/ → those files use rank 1 = 0
+ *   - When in doubt, work with SquareId strings and let the engine handle
+ *     the conversion.
+ */
 export function squareToCoords(sq: SquareId): [number, number] {
   const file = sq.charCodeAt(0) - 97; // a=0
   const rank = 8 - parseInt(sq[1]);   // 8=0, 1=7

@@ -7,6 +7,8 @@
   import ReviewGrid from './ReviewGrid.svelte';
   import { playSound } from '$lib/state/sound';
   import { MARK, highlight, type SquareHighlight } from '$lib/board-marks';
+  import { getValidMoves } from '$lib/logic/moves';
+  import { EMPTY_BOARD, type SquareId } from '$lib/logic/types';
 
   interface Attempt {
     square: string;
@@ -17,16 +19,7 @@
   }
 
   function getKnightSquares(sq: string): string[] {
-    const f = sq.charCodeAt(0) - 97;
-    const r = parseInt(sq[1]) - 1;
-    const squares: string[] = [];
-    for (const [df, dr] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
-      const nf = f + df, nr = r + dr;
-      if (nf >= 0 && nf <= 7 && nr >= 0 && nr <= 7) {
-        squares.push(String.fromCharCode(97 + nf) + (nr + 1));
-      }
-    }
-    return squares.sort();
+    return getValidMoves('N', sq as SquareId, EMPTY_BOARD, 'w').sort();
   }
 
   function randomSquare(): string {
