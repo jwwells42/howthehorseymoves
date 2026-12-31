@@ -2,6 +2,13 @@
 
 Root directives for every agent working in this repository.
 
+## Starting a session — check the remote first
+
+- Run `git fetch origin` before anything else, then compare both directions: `git log --oneline main..origin/main` (remote work this machine doesn't have) and `git log --oneline origin/main..main` (local work not yet pushed). A machine can be weeks behind — Vercel deploys from the remote, and other machines push to it.
+- Behind? `git pull --rebase` before making any changes.
+- Diverged (both lists non-empty)? Stop and ask the human how to integrate. Never force-push, never push over remote work.
+- Ahead only? Fine — commit and push when the work is done (see Workflow).
+
 ## Human-facing text
 
 - Agents do not author human-facing product or end-user text. The human developer/teacher supplies that wording.
