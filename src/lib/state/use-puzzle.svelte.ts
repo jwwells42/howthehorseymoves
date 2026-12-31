@@ -519,55 +519,15 @@ function createConversionState(puzzle: ConversionPuzzle) {
 
   let stars = $derived(calculateStars(moveCount));
 
-  function applyMoveEffects(
-    pieces: Map<SquareId, { piece: PieceKind; color: PieceColor }>,
-    from: SquareId,
-    to: SquareId,
-    movedPiece: { piece: PieceKind; color: PieceColor }
-  ) {
-    if (movedPiece.piece === 'P' && to === board.enPassantSquare) {
-      const [, fromY] = squareToCoords(from);
-      const [toX] = squareToCoords(to);
-      const capturedSq = coordsToSquare(toX, fromY);
-      if (capturedSq) pieces.delete(capturedSq);
-    }
-    if (movedPiece.piece === 'K') {
-      const [fx] = squareToCoords(from);
-      const [tx] = squareToCoords(to);
-      if (Math.abs(tx - fx) === 2) {
-        if (tx > fx) {
-          const rookFrom = `h${to[1]}` as SquareId;
-          const rookTo = `f${to[1]}` as SquareId;
-          const rook = pieces.get(rookFrom);
-          if (rook) { pieces.delete(rookFrom); pieces.set(rookTo, rook); }
-        } else {
-          const rookFrom = `a${to[1]}` as SquareId;
-          const rookTo = `d${to[1]}` as SquareId;
-          const rook = pieces.get(rookFrom);
-          if (rook) { pieces.delete(rookFrom); pieces.set(rookTo, rook); }
-        }
-      }
-    }
-  }
-
   function makeBotMove(currentBoard: BoardState) {
     waitingForAnimation = true;
     setTimeout(() => {
       const move = pickBotMove(currentBoard, 'b', puzzle.bot);
       if (!move) return;
 
-      const newPieces = new Map(currentBoard.pieces);
-      const piece = newPieces.get(move.from)!;
-      newPieces.delete(move.from);
-      newPieces.set(move.to, piece);
-
-      // Bot auto-promotes to queen
-      if (piece.piece === 'P') {
-        const rank = move.to[1];
-        if ((piece.color === 'b' && rank === '1') || (piece.color === 'w' && rank === '8')) {
-          newPieces.set(move.to, { piece: 'Q', color: piece.color });
-        }
-      }
+      const piece = currentBoard.pieces.get(move.from)!;
+      const isPromotion = piece.piece === 'P' &&
+        ((piece.color === 'b' && move.to[1] === '1') || (piece.color === 'w' && move.to[1] === '8'));
 
       opponentSlide = {
         piece: piece.piece,
@@ -576,7 +536,9 @@ function createConversionState(puzzle: ConversionPuzzle) {
         to: move.to,
       };
 
-      const newBoard: BoardState = { pieces: newPieces };
+      // Conversion puzzles don't track castling rights or en passant.
+      // applyMove handles the move; we keep only the pieces map.
+      const newBoard: BoardState = { pieces: applyMove(currentBoard, move.from, move.to, isPromotion ? 'Q' : undefined).pieces };
       board = newBoard;
       playSound('move');
 
@@ -599,8 +561,7 @@ function createConversionState(puzzle: ConversionPuzzle) {
   }
 
   function executeMove(from: SquareId, to: SquareId, promotionPiece?: PieceKind) {
-    const newPieces = new Map(board.pieces);
-    const piece = newPieces.get(from)!;
+    const piece = board.pieces.get(from)!;
 
     // Detect pawn reaching final rank — ask user for piece choice
     if (piece.piece === 'P' && !promotionPiece) {
@@ -612,16 +573,9 @@ function createConversionState(puzzle: ConversionPuzzle) {
       }
     }
 
-    newPieces.delete(from);
-    newPieces.set(to, piece);
-    applyMoveEffects(newPieces, from, to, piece);
-
-    // Apply promotion if specified
-    if (promotionPiece && piece.piece === 'P') {
-      newPieces.set(to, { piece: promotionPiece, color: piece.color });
-    }
-
-    const newBoard: BoardState = { pieces: newPieces };
+    // Conversion puzzles don't track castling rights or en passant.
+    // applyMove handles the move; we keep only the pieces map.
+    const newBoard: BoardState = { pieces: applyMove(board, from, to, promotionPiece).pieces };
     board = newBoard;
     selectedSquare = null;
     const newMoveCount = moveCount + 1;

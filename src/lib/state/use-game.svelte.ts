@@ -1,7 +1,7 @@
 import type { BoardState, PieceKind, PieceColor, SquareId, PiecePlacement } from '$lib/logic/types';
 import { boardToKey } from '$lib/logic/types';
 import { getLegalMoves, isInCheck, isCheckmate, isStalemate } from '$lib/logic/attacks';
-import { toSan } from '$lib/logic/pgn';
+import { applyMove, toSan } from '$lib/logic/pgn';
 import { pickBotMove, type BotLevel } from '$lib/logic/bot';
 import type { SlideAnimation } from '$lib/state/use-puzzle.svelte';
 import { playSound } from '$lib/state/sound';
@@ -41,16 +41,6 @@ function buildStartingBoard(): BoardState {
     pieces.set(p.square, { piece: p.piece, color: p.color });
   }
   return { pieces, castlingRights: { K: true, Q: true, k: true, q: true } };
-}
-
-/** Promote pawn if it reached the last rank. */
-function applyPromotion(pieces: Map<SquareId, { piece: PieceKind; color: PieceColor }>, sq: SquareId, promoteTo: PieceKind = 'Q') {
-  const p = pieces.get(sq);
-  if (!p || p.piece !== 'P') return;
-  const rank = sq[1];
-  if ((p.color === 'w' && rank === '8') || (p.color === 'b' && rank === '1')) {
-    pieces.set(sq, { piece: promoteTo, color: p.color });
-  }
 }
 
 /** Check if position has insufficient mating material. */
@@ -124,61 +114,10 @@ export function createGameState(botLevel: BotLevel = 'random') {
       const move = pickBotMove(currentBoard, 'b', botLevel);
       if (!move) return;
 
-      const newPieces = new Map(currentBoard.pieces);
-      const piece = newPieces.get(move.from)!;
+      const piece = currentBoard.pieces.get(move.from)!;
       const botCapture = !!currentBoard.pieces.get(move.to) || (piece.piece === 'P' && move.to === currentBoard.enPassantSquare);
-      newPieces.delete(move.from);
-      newPieces.set(move.to, piece);
-      applyPromotion(newPieces, move.to);
-
-      // Handle bot en passant capture
-      if (piece.piece === 'P' && move.to === currentBoard.enPassantSquare) {
-        const direction = piece.color === 'w' ? 1 : -1;
-        const capturedRank = String(parseInt(move.to[1]) - direction);
-        const capturedSq = `${move.to[0]}${capturedRank}` as SquareId;
-        newPieces.delete(capturedSq);
-      }
-
-      // Handle bot castling rook movement
-      if (piece.piece === 'K') {
-        const fromFile = move.from.charCodeAt(0);
-        const toFile = move.to.charCodeAt(0);
-        if (Math.abs(toFile - fromFile) === 2) {
-          const rank = move.to[1];
-          if (toFile > fromFile) {
-            const rook = newPieces.get(`h${rank}` as SquareId);
-            if (rook) { newPieces.delete(`h${rank}` as SquareId); newPieces.set(`f${rank}` as SquareId, rook); }
-          } else {
-            const rook = newPieces.get(`a${rank}` as SquareId);
-            if (rook) { newPieces.delete(`a${rank}` as SquareId); newPieces.set(`d${rank}` as SquareId, rook); }
-          }
-        }
-      }
-
-      // Compute en passant square for bot's pawn push
-      let enPassantSquare: SquareId | undefined;
-      if (piece.piece === 'P') {
-        const fromRank = parseInt(move.from[1]);
-        const toRank = parseInt(move.to[1]);
-        if (Math.abs(toRank - fromRank) === 2) {
-          const epRank = String((fromRank + toRank) / 2);
-          enPassantSquare = `${move.from[0]}${epRank}` as SquareId;
-        }
-      }
-
-      // Update castling rights for bot move
-      const rights = currentBoard.castlingRights ? { ...currentBoard.castlingRights } : undefined;
-      if (rights) {
-        if (piece.piece === 'K') {
-          rights.k = false; rights.q = false;
-        }
-        if (piece.piece === 'R') {
-          if (move.from === 'a8') rights.q = false;
-          if (move.from === 'h8') rights.k = false;
-        }
-        if (move.to === 'a1') rights.Q = false;
-        if (move.to === 'h1') rights.K = false;
-      }
+      const isPromotion = piece.piece === 'P' &&
+        ((piece.color === 'w' && move.to[1] === '8') || (piece.color === 'b' && move.to[1] === '1'));
 
       botSlide = {
         piece: piece.piece,
@@ -187,6 +126,10 @@ export function createGameState(botLevel: BotLevel = 'random') {
         to: move.to,
       };
 
+      // applyMove handles: piece movement, captures, castling rook, en passant
+      // capture, promotion, castling rights, and en passant square updates.
+      const newBoard = applyMove(currentBoard, move.from, move.to, isPromotion ? 'Q' : undefined);
+
       // Update halfmove clock
       if (piece.piece === 'P' || botCapture) {
         halfmoveClock = 0;
@@ -194,7 +137,6 @@ export function createGameState(botLevel: BotLevel = 'random') {
         halfmoveClock = halfmoveClock + 1;
       }
 
-      const newBoard: BoardState = { pieces: newPieces, castlingRights: rights, enPassantSquare };
       const san = toSan(currentBoard, move.from, move.to, 'b', newBoard);
       moveHistory = [...moveHistory, { san, from: move.from, to: move.to }];
       positions = [...positions, newBoard];
@@ -230,61 +172,9 @@ export function createGameState(botLevel: BotLevel = 'random') {
 
     const isCapture = !!board.pieces.get(to) || (piece.piece === 'P' && to === board.enPassantSquare);
 
-    const newPieces = new Map(board.pieces);
-    newPieces.delete(from);
-    if (promotionPiece) {
-      newPieces.set(to, { piece: promotionPiece, color: piece.color });
-    } else {
-      newPieces.set(to, piece);
-    }
-
-    // Handle castling rook movement
-    if (piece.piece === 'K') {
-      const fromFile = from.charCodeAt(0);
-      const toFile = to.charCodeAt(0);
-      if (Math.abs(toFile - fromFile) === 2) {
-        const rank = to[1];
-        if (toFile > fromFile) {
-          const rook = newPieces.get(`h${rank}` as SquareId);
-          if (rook) { newPieces.delete(`h${rank}` as SquareId); newPieces.set(`f${rank}` as SquareId, rook); }
-        } else {
-          const rook = newPieces.get(`a${rank}` as SquareId);
-          if (rook) { newPieces.delete(`a${rank}` as SquareId); newPieces.set(`d${rank}` as SquareId, rook); }
-        }
-      }
-    }
-
-    // Handle en passant capture
-    if (piece.piece === 'P' && to === board.enPassantSquare) {
-      const direction = piece.color === 'w' ? 1 : -1;
-      const capturedRank = String(parseInt(to[1]) - direction);
-      const capturedSq = `${to[0]}${capturedRank}` as SquareId;
-      newPieces.delete(capturedSq);
-    }
-
-    // Compute en passant square for next move
-    let enPassantSquare: SquareId | undefined;
-    if (piece.piece === 'P') {
-      const fromRank = parseInt(from[1]);
-      const toRank = parseInt(to[1]);
-      if (Math.abs(toRank - fromRank) === 2) {
-        const epRank = String((fromRank + toRank) / 2);
-        enPassantSquare = `${from[0]}${epRank}` as SquareId;
-      }
-    }
-
-    // Update castling rights
-    const rights = board.castlingRights ? { ...board.castlingRights } : undefined;
-    if (rights) {
-      if (piece.piece === 'K') {
-        if (piece.color === 'w') { rights.K = false; rights.Q = false; }
-        else { rights.k = false; rights.q = false; }
-      }
-      if (from === 'a1' || to === 'a1') rights.Q = false;
-      if (from === 'h1' || to === 'h1') rights.K = false;
-      if (from === 'a8' || to === 'a8') rights.q = false;
-      if (from === 'h8' || to === 'h8') rights.k = false;
-    }
+    // applyMove handles: piece movement, captures, castling rook, en passant
+    // capture, promotion, castling rights, and en passant square updates.
+    const newBoard = applyMove(board, from, to, promotionPiece);
 
     // Update halfmove clock
     if (piece.piece === 'P' || isCapture) {
@@ -293,7 +183,6 @@ export function createGameState(botLevel: BotLevel = 'random') {
       halfmoveClock = halfmoveClock + 1;
     }
 
-    const newBoard: BoardState = { pieces: newPieces, castlingRights: rights, enPassantSquare };
     const san = toSan(board, from, to, 'w', newBoard, promotionPiece);
     moveHistory = [...moveHistory, { san, from, to }];
     positions = [...positions, newBoard];

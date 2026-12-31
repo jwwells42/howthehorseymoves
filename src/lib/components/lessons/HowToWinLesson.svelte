@@ -18,9 +18,9 @@
     type PieceColor,
     parseFen,
     createBoardState,
-    squareToCoords,
   } from '$lib/logic/types';
   import { getLegalMoves, isCheckmate, isStalemate, isInCheck } from '$lib/logic/attacks';
+  import { applyMove } from '$lib/logic/pgn';
   import {
     type HowToWinSection,
     SECTIONS,
@@ -47,46 +47,6 @@
   let mistakesKey = $derived(`how-to-win-${section}-mistakes`);
   let stepIndex = $derived(getStepIndex(section, stepSlug));
   let step = $derived(steps[stepIndex]);
-
-  /* ── Move application (simplified, no en passant needed) ─ */
-
-  function applyMove(board: BoardState, from: SquareId, to: SquareId): BoardState {
-    const pieces = new Map(board.pieces);
-    const piece = pieces.get(from);
-    if (!piece) return board;
-
-    pieces.delete(from);
-    pieces.set(to, piece);
-
-    // Castling: move the rook too
-    if (piece.piece === 'K') {
-      const [fx] = squareToCoords(from);
-      const [tx] = squareToCoords(to);
-      if (Math.abs(tx - fx) === 2) {
-        if (tx > fx) {
-          const rookFrom = `h${to[1]}` as SquareId;
-          const rookTo = `f${to[1]}` as SquareId;
-          const rook = pieces.get(rookFrom);
-          if (rook) { pieces.delete(rookFrom); pieces.set(rookTo, rook); }
-        } else {
-          const rookFrom = `a${to[1]}` as SquareId;
-          const rookTo = `d${to[1]}` as SquareId;
-          const rook = pieces.get(rookFrom);
-          if (rook) { pieces.delete(rookFrom); pieces.set(rookTo, rook); }
-        }
-      }
-    }
-
-    // Pawn promotion
-    if (piece.piece === 'P') {
-      const rank = to[1];
-      if ((piece.color === 'w' && rank === '8') || (piece.color === 'b' && rank === '1')) {
-        pieces.set(to, { piece: 'Q', color: piece.color });
-      }
-    }
-
-    return { pieces };
-  }
 
   /* ── Reactive state ────────────────────────────────────── */
 
@@ -154,7 +114,10 @@
   function executeMove(from: SquareId, to: SquareId) {
     if (solved || !step || step.type === 'demo') return;
 
-    const newBoard = applyMove(board, from, to);
+    const movingPiece = board.pieces.get(from);
+    const isPromotion = movingPiece?.piece === 'P' &&
+      ((movingPiece.color === 'w' && to[1] === '8') || (movingPiece.color === 'b' && to[1] === '1'));
+    const newBoard = applyMove(board, from, to, isPromotion ? 'Q' : undefined);
     const validation = step.validation ?? 'any';
 
     if (validation === 'capture') {
