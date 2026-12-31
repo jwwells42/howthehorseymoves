@@ -20,13 +20,6 @@ const WORDS = join(SRC, 'words.txt');
 /** Pages left as they are for now. */
 const NOT_CHECKED = [
   'src/routes/about/',
-  'src/routes/breathwork/',
-  'src/routes/probabilitizer/',
-  'src/routes/lichess-eval-diffs/',
-  'src/lib/breathwork/',
-  'src/lib/components/breathwork/',
-  'src/lib/probabilitizer/',
-  'src/lib/eval-diffs-data.ts'
 ];
 
 function sourceFiles(dir: string): string[] {

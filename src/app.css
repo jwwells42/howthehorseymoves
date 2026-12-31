@@ -122,14 +122,6 @@
   --wall-mortar: #c7a97b; /* gold-30 */
   --wall-edge: #4d4438; /* gold-70 */
 
-  /* The breathing orb on /breathwork: warm on the way in, cool on the way
-     out. Kept from the original tool. Its label is dark, as the orb is light. */
-  --breath-rest: #c8d0b0;
-  --breath-in: #f0e6cc;
-  --breath-top: #ffe9a8;
-  --breath-out: #a8d0b8;
-  --breath-ink: #2d4a22;
-
   /* Things laid over the page. */
   --scrim: rgba(0, 0, 0, 0.55);
   --shadow: 0 10px 20px rgba(0, 0, 0, 0.3);

@@ -106,9 +106,6 @@ const CONTRAST_RULES: [string, string, number][] = [
   ['on-answer', 'wrong', LARGE],
   ['board-light', 'board-dark', LARGE],
   ['piece-white', 'piece-black', TEXT],
-  ...['breath-rest', 'breath-in', 'breath-top', 'breath-out'].map(
-    (bg): [string, string, number] => ['breath-ink', bg, TEXT]
-  ),
   ...Object.keys(tokens)
     .filter((name) => name.startsWith('bot-'))
     .flatMap((bot) => ['page', 'surface'].map((bg): [string, string, number] => [bot, bg, TEXT]))

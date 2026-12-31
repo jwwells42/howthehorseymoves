@@ -30,8 +30,8 @@ export function toggleMuted(): void {
 let ctx: AudioContext | null = null;
 let output: AudioNode | null = null;
 
-/** Shared AudioContext. Exported so other synth modules (e.g. breathwork drone)
- *  reuse the same context and benefit from the suspended-state resume. */
+/** Shared AudioContext. Exported so other synth modules reuse the same
+ *  context and benefit from the suspended-state resume. */
 export function getCtx(): AudioContext {
   if (!ctx) ctx = new AudioContext();
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
