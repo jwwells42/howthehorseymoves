@@ -1,3 +1,9 @@
+# For the human
+
+AGENTS.md is for agents. This file is for you: the words to write, the homework, and the ideas parked for later.
+
+---
+
 # Homework
 
 Everything still to do, in one place: what needs the teacher (positions,
@@ -154,7 +160,7 @@ pages of board-vision exercises), the bitbase-backed endgame trainers, the
 
 ## Words
 
-- **`words-to-write.md` is still all blank**: the bots' speech bubbles and
+- **Words to write (below) is still all blank**: the bots' speech bubbles and
   the Vision how-to-play lines. Until it's filled in, the bots only animate.
 - **Not checked by the words test yet:** About, Breathwork, the
   Probabilitizer, and the eval-diffs report (`NOT_CHECKED` in
@@ -307,3 +313,425 @@ stars on the device (`{key}-best`, `{key}-best-stars`, e.g.
   screens. Every card on the path is now one size, room for a name on two
   lines included. The endgame trainers on `/endings` (Queen vs King, Rook
   Ladder…) show their stars from the path, which they didn't before.
+
+---
+
+# Words to write
+
+Every place on the site that had AI-written words and might want your words
+instead. Nothing here shows on the site until you write it.
+
+**How to fill it in:** write after the colon. For a bot, separate several lines
+with ` / ` and one is picked at random each time. Leave a slot blank and that
+spot stays empty. Then tell Claude it's filled in, and it copies your words into
+the code exactly as written, and into `src/words.txt` (the list `npm test`
+checks every sentence on the site against).
+
+If you'd rather type straight into the code, the file is named in each section.
+Add any sentence you write there to `src/words.txt` too, or `npm test` fails.
+
+---
+
+## 1. Bot speech bubbles
+
+File: `src/lib/characters/bots.ts`, each bot's `reactions`.
+
+Right now every bot reacts with its animation only. A bubble is about 12rem
+wide, so roughly 20 letters to a line. Students who can't read get the
+animation either way.
+
+The moments, and what the bot's picture does at each:
+
+- **greeting**: a new game starts
+- **thinking**: while it picks its move (rocks side to side)
+- **move**: after an ordinary move of its own (tilts)
+- **capture**: it takes one of your pieces (bounces)
+- **check**: it puts your king in check (jumps)
+- **captured**: you take one of its pieces (shakes)
+- **checkmate**: it checkmates you (celebrates)
+- **checkmated**: you checkmate it (droops)
+- **draw**: the game is a draw
+- **resign**: you resign. The code has a note asking these to be kind and never gloating
+
+### The Sloth: Level 1 boss (plays any legal move at random)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Chick: Level 2 boss (grabs the biggest capture it can, never checks if it's safe)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Pig: Level 3 boss (picks among moves that look good, often a poor one; sometimes leaves a knight to be taken; doesn't see mate in 1 coming)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Frog: Level 4 boss (picks among good moves, often not the best; doesn't see mate in 1 coming)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Duck: Level 5 boss (like the Frog but picks better; still doesn't see mate in 1 coming)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Rabbit: Level 6 boss (picks among good moves, not always the best; stops mate in 1)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Penguin: Level 7 boss (plays its best one-move answer, but doesn't see mate in 1 coming)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Panda: Level 8 boss (plays its best one-move answer; takes what you leave, spots mate in 1)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Goat: Level 9 boss (looks two moves ahead, often not for the best)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Monkey: Level 10 boss (looks two moves ahead, but not always for the best)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Gorilla: Level 11 boss (looks two moves ahead, nearly always plays the best it finds)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Bear: Level 12 boss (looks two moves ahead, plays the best it finds)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Elephant: Level 13 boss (looks three moves ahead, not always for the best; knows some openings by heart)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+### The Owl: Level 14 boss (looks three moves ahead, knows some openings by heart)
+
+- greeting:
+- thinking:
+- move:
+- capture:
+- check:
+- captured:
+- checkmate:
+- checkmated:
+- draw:
+- resign:
+
+---
+
+## 2. Optional: how-to-play lines for the Vision trainers
+
+Files: `src/lib/components/blindfold/`, one per trainer.
+
+Each trainer's start screen had a short paragraph explaining the game. They're
+gone, so the start screen is now the name, the best score and Start. These are
+for students who read. Write one only where you think it's needed.
+
+- Color of Square:
+- Same Diagonal?:
+- Knight Squares:
+- Neighbor Squares:
+- Move Counting:
+- Relative Position:
+- Piece Reachability:
+- Piece Count:
+- Flash Position:
+- What Changed? (it also said to type the square a piece moved to *or* from):
+- Where Did It Land?:
+- Who's Guarding Whom?:
+- Blind Tactics (it also explained the "Delay moves" setting):
+- Blindfold Puzzles:
+- Blindfold Mate, all five (it also gave the move format, e.g. Qd2):
+- Knight Routes:
+- Bishop Routes (it also said to press Can't reach! when there's no route):
+- Rook Maze:
+- Knight Gauntlet (it also said: don't land on a square the queen attacks):
+
+---
+
+# Bot personality — ideas for the next pass
+
+Parking lot for the bot ladder. Nothing here is built. The ladder that shipped
+(see the Bot System section of `AGENTS.md`) tunes bots by **strength** —
+`slack`, `depth`, the mate-scan, the opening book. That gets the difficulty
+curve right but leaves every bot feeling like the same opponent playing better
+or worse.
+
+The idea worth chasing: make each bot distinctive by **how it plays and how it
+behaves**, not just how well.
+
+Written for the old eight-rung ladder. The six bots added on 2026-11-17 (the
+Pig, Duck, Penguin, Goat, Gorilla and Elephant; fourteen rungs now, one per
+level) have no rows in the tables below yet.
+
+## The bug that started this
+
+The Sloth answers instantly. A sloth should be the slowest thing on the board.
+Right now thinking time is a flat 400 ms for every rung
+(`use-game.svelte.ts:120`, the `setTimeout` that ends `}, 400);`), so the fastest-computing bot and the slowest-computing
+bot feel identical to wait for, and neither matches its animal.
+
+## 1. Per-bot thinking time
+
+Add `thinkMs` to `BotSpec` and let `makeBotMove` use it instead of the hardcoded
+400. A range (`[min, max]`, picked randomly) reads more alive than a constant.
+
+| Bot | Feel | Rough `thinkMs` |
+|---|---|---|
+| Sloth | Dozy. Takes forever, plays a random move anyway | 2500–4000 |
+| Chick | Impulsive, pecks at the first shiny thing | 150–350 |
+| Frog | Sits still, then hops suddenly | 800–1600 |
+| Rabbit | Quick and twitchy | 250–500 |
+| Panda | Calm, unhurried, deliberate | 1200–2000 |
+| Monkey | Erratic — sometimes instant, sometimes ages | 200–2500 |
+| Bear | Heavy and methodical | 1500–2500 |
+| Owl | Instant while in book ("I know this one"), long once out | 150 in book / 2000+ out |
+
+The Owl one is nearly free and the most characterful: it already answers from
+book instantly. Pair it with a book-specific speech line.
+
+**Constraint:** the search is synchronous on the UI thread, so real compute time
+freezes the avatar animation and speech bubble. `thinkMs` must be an *artificial*
+delay with the thread free — that's what makes it read as thinking rather than
+hanging. Don't buy thinking time by making the search slower.
+
+## 2. Playstyle — move constraints and opening books
+
+A filter applied to the legal move list before scoring. This is what would make
+bots genuinely memorable, and each constraint teaches something specific.
+
+Sketch: `moveFilter?: (board, color, moves) => Move[]` on `BotSpec`, applied in
+`pickBotMove` before dispatching to the search.
+
+| Bot | Constraint | What the student learns |
+|---|---|---|
+| Sloth | Only moves one square at a time (no long slides, no knight leaps) | Long-range pieces are powerful; a slow opponent can't defend across the board |
+| Chick | Must capture if a capture exists | Bait it — offer something poisoned |
+| Frog | Prefers knights, and pawn double-pushes — things that "hop" | Knights move differently from everything else |
+| Rabbit | Always runs an attacked piece away if it can | Forks — it can only run one way |
+| Monkey | Prefers checks and captures even when quiet moves are better | Not every check is a good move |
+| Bear | Never retreats — pieces only move forward or sideways | Overextension; retreat is a resource |
+| Owl | (none — it's the pure test) | — |
+
+### A knight-heavy opening book for the Frog
+
+A frog hops; so does a knight. Giving the Frog its own book full of early knight
+moves — Four Knights, Two Knights, Petrov, knight-first setups, Nimzowitsch —
+would make it *recognisably* the hopping bot from move one, before the student
+has seen enough of the game to judge anything else. It's flavour and teaching at
+once: the student meets knights everywhere at exactly the level where the
+curriculum introduces them.
+
+Practical notes for building it (the book format is deliberately easy to hand-edit):
+
+- Lines live as **plain PGN strings** in `src/lib/logic/opening-book.ts`, parsed
+  once on first use. Write them as normal moves; no FENs, no keys.
+- **Only Black's moves are stored** — the bot always plays Black, and the White
+  moves in each line just steer which positions get covered. So write lines that
+  reach the positions students actually reach.
+- `bookMove()` is keyed by `boardToKey()`, so transpositions are handled for
+  free. Two lines arriving at the same position both work.
+- **One change is needed first:** `usesBook` on `BotSpec` is a boolean tied to a
+  single shared book, so the Frog can't have a different one yet. Make it a book
+  id (e.g. `book?: 'main' | 'knights'`) and have `bookMove(board, color, which)`
+  pick the map. Small change, but it has to come before a second book exists.
+- The Frog runs `slack: 1.4`, so it will wander out of book quickly and play
+  loosely afterwards — which is the point. The book only needs to cover the first
+  4-6 moves to establish the character.
+
+### An early bot that always goes for Scholar's Mate
+
+One of the low rungs should try the four-move mate *every single game*. The
+curriculum already teaches it — `opening-scholars` is a Level 3 stop, "learn and
+defend against the fastest checkmate" — and right now nothing ever actually
+plays it at them. A bot that reliably does turns that lesson into a drill: the
+student gets to defend it over and over until it's automatic.
+
+**The wrinkle: the bot plays Black, so it's the mirror.** Not Qh5 and Bc4 hunting
+f7 — it's `…e5`, `…Bc5`, `…Qh4` all bearing down on **f2**, the square the white
+king is defending alone. Worth being deliberate about, because a student who has
+only ever seen the White version may not recognise the same idea pointed at them.
+
+Which rung is a teaching call, not a technical one:
+
+- **The Chick (L2)** — fits its character perfectly; it's already the bot that
+  lunges at material, and it would meet the student *before* the Level 3 lesson.
+  Getting mated in four is a strong motivation to go learn why. Or it's just
+  demoralising. Your call.
+- **The Pig (L3)** — ends the level the lesson is in, so it's pure practice of
+  something just taught. Safer, less dramatic.
+- The Frog (L4) comes right after, but is already earmarked for the knight book
+  above.
+
+Notes for building it:
+
+- Same prerequisite as the Frog book: `usesBook` must become a book id first.
+- Books work with **any** search mode — `bookMove` is consulted before the search
+  in `pickBotMove`, so even `random` or `greedy` bots can follow one.
+- **Author and verify the lines yourself.** Claude-generated PGN routinely
+  contains illegal or simply bad moves, and this one has to be exactly right to
+  teach the pattern. `scripts/bot-ladder-match.ts` won't catch a *wrong* line,
+  only an unreachable one — the book parser throws on illegal SAN, so a line that
+  parses is legal but not necessarily good.
+- Nice side effect: when the student defends correctly, the bot is out of book
+  with its queen stranded on h4 and will usually be worse. That is exactly the
+  lesson — early queen sorties get punished — and it happens without any special
+  code.
+
+**Hard requirement:** a filter must never return an empty list. Always fall back
+to the unfiltered moves, or the bot has no move and the game state breaks
+(`use-game.svelte.ts:125` currently leaves `waitingForBot` stuck true if
+`pickBotMove` returns null).
+
+**Also:** a constraint changes strength, not just flavor. The Sloth restricted to
+one-square moves can't develop at all, and the two weakest rungs already draw a
+lot by hitting the 300-ply cap in self-play. Re-run
+`scripts/bot-ladder-match.ts` after adding any constraint and confirm the ladder
+is still monotone.
+
+## 3. Horse icons for the levels — dropped
+
+Dropped 2026-11-21: the horse level names (Foal, Colt, Trotter, …) were taken
+out, and the levels are just numbered now ("Level 1", "Level 2", …).
+
+## 4. Smaller things
+
+- **Reaction lines tied to the constraint.** The Chick complaining when there's
+  nothing to eat; the Bear refusing to retreat out loud. Reactions currently only
+  fire on captures, checks, and game end — a "stuck" or "annoyed" pool would add
+  a lot for very little code.
+- **Per-bot board accent.** Each character already has a `color` used for its
+  name and pips; tinting something small on the board during that bot's game
+  would make the opponent feel present.
+- **Show the trophy count somewhere central**, e.g. "5 of 14 bosses beaten" on the
+  landing page. The data is already in localStorage (`bot-beaten-{level}`).
+
+## 5. Known limitations worth fixing if the engine gets another pass
+
+- `applySimpleMove` (`bot.ts`) drops castling rights and the en passant square,
+  so **castling is invisible to the minimax search** below the root. The bots
+  effectively never plan to castle; they only stumble into it at the root.
+- There is no endgame king piece-square table — only the midgame one — so the
+  minimax bots keep their king in the corner in king-and-pawn endings, which is
+  exactly wrong.
+- No quiescence search. Depth 3 was measured and is fine (it lifted the Owl from
+  63% to 85% against the Bear), but anything deeper without quiescence is a
+  gamble, and past depth 3 the search needs a Web Worker regardless.
