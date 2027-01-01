@@ -21,7 +21,7 @@
 
 <script lang="ts">
   import { onMount, untrack, type Snippet } from 'svelte';
-  import { pushState } from '$app/navigation';
+  import { pushState, replaceState } from '$app/navigation';
   import Board from '$lib/components/board/Board.svelte';
   import BoardLayout from '$lib/components/board/BoardLayout.svelte';
   import OpeningLobby from './OpeningLobby.svelte';
@@ -96,6 +96,15 @@
   function open(mode: Exclude<Phase, 'lobby'>) {
     pushState('', { openingPhase: mode });
   }
+
+  // A reload leaves the history entry's old state in the browser while the
+  // app opens on the lobby (page.state starts empty on a fresh load), so
+  // Back from a mode opened after the reload would return to the mode the
+  // reload interrupted. Opening on the lobby clears the entry's state; a
+  // mode restored by Back keeps its own, so those are never cleared.
+  onMount(() => {
+    if (phase === 'lobby') replaceState('', {});
+  });
 
   // === Settings, remembered on this device ===
 

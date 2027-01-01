@@ -21,7 +21,7 @@ localStorage keys), first content gap = **material & defending**.
      from the top at 1366×768)
    - Card marks that come and go on `/openings` and `/games` (Review N, ✓) can
      change a card's height — breaks the "nothing moves" rule
-   - Back after a reload in an opening/game returns to the old mode, not the lobby
+   - Back after a reload in an opening/game returns to the old mode, not the lobby — DONE 2026-12-31
 3. Re-check the rook-restart reports on the ground with this mechanism in mind.
 
 ## Phase 1 — content, one level at a time
@@ -244,11 +244,6 @@ pages of board-vision exercises), the bitbase-backed endgame trainers, the
 
 # For Claude
 
-- **Back after a reload goes to the old mode.** In an opening or game:
-  reload in a mode (the lobby opens, as it should), open another mode, press
-  Back: it returns to the mode from before the reload, not the lobby. The
-  browser keeps the reloaded page's saved state. Fix: clear `openingPhase`
-  with `replaceState` when the trainer opens on its lobby.
 - **The editor's board is lower than every other board** (260 px from the
   top at 1366×768, against 108 everywhere else): something sits above it.
   Every other board screen puts the rest in the sidebar.
@@ -345,6 +340,7 @@ stars on the device (`{key}-best`, `{key}-best-stars`, e.g.
 
 # Done
 
+- **Back after a reload lands on the lobby** (2026-12-31): the trainer clears the history entry's `openingPhase` with `replaceState` when it opens on the lobby, so Back from a mode opened after a reload no longer returns to the interrupted mode. Worth one in-browser check: reload inside a mode, open another, press Back.
 - **Greco Mate** and **Greco Greek Gift**: their PGNs were fixed and both now play to the end.
 - **Lucena, Philidor, Réti, Wrong Bishop, Pawn Races**: each is an endings set on `/endings` and on the path. Philidor and Wrong Bishop use the "hold the draw" trainer.
 - **Opposition**: taught in the Pawn Endings lesson's Opposition section, rather than as a set of its own.
