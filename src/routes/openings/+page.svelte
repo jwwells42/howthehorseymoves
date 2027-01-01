@@ -38,12 +38,10 @@
 {#snippet openingCard(opening: Opening)}
   <LinkCard href="/openings/{opening.id}" title={opening.name} description={opening.description}>
     {#snippet aside()}
-      {#if dueCounts.has(opening.id)}
-        <span class="due">Review {dueCounts.get(opening.id)}</span>
-      {/if}
-      {#if completedIds.has(opening.id)}
-        <span class="done" role="img" aria-label="Learned">&#10003;</span>
-      {/if}
+      <!-- The room is kept whether or not a mark is there, so a card never
+           rewraps when one appears (the same rule as the stars) -->
+      <span class="due">{#if dueCounts.has(opening.id)}Review {dueCounts.get(opening.id)}{/if}</span>
+      <span class={['done', !completedIds.has(opening.id) && 'not-yet']} role="img" aria-label="Learned">&#10003;</span>
     {/snippet}
   </LinkCard>
 {/snippet}
@@ -86,7 +84,15 @@
     font-size: var(--size-large);
   }
 
+  .done.not-yet {
+    visibility: hidden;
+  }
+
+  /* The room is kept whether or not there is anything due */
   .due {
+    display: inline-block;
+    min-width: 5.5rem;
+    text-align: right;
     color: var(--ink-muted);
     font-size: var(--size-secondary);
     white-space: nowrap;

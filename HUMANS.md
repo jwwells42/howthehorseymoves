@@ -20,7 +20,7 @@ localStorage keys), first content gap = **material & defending**.
    - The editor's board sits lower than every other board (260 px vs 108 px
      from the top at 1366×768) — DONE 2026-12-31
    - Card marks that come and go on `/openings` and `/games` (Review N, ✓) can
-     change a card's height — breaks the "nothing moves" rule
+     change a card's height — breaks the "nothing moves" rule — DONE 2026-12-31
    - Back after a reload in an opening/game returns to the old mode, not the lobby — DONE 2026-12-31
 3. Re-check the rook-restart reports on the ground with this mechanism in mind.
 
@@ -250,11 +250,6 @@ pages of board-vision exercises), the bitbase-backed endgame trainers, the
 - **`scripts/filter-lichess.py` knows six themes** (fork, skewer,
   capturingDefender, discoveredAttack, pin, pawnEndgame). Each new set above
   needs its theme added to `CATEGORIES` there.
-- **Marks that still come and go on `/openings` and `/games`.** "Review N"
-  (and the ✓ on `/openings`) appear on the right of a card when there's
-  something due or learned. That can rewrap a long description and change
-  the card's height, which the stars no longer do (2026-11-27). Keep their
-  room the same way?
 - **The endgame win card wasn't checked in a browser** (2026-11-27): its
   "Best:" line is now always there, with stars. The type check passes, but
   no one has played Queen vs King or Philidor to a win since.
@@ -337,6 +332,7 @@ stars on the device (`{key}-best`, `{key}-best-stars`, e.g.
 
 # Done
 
+- **Card marks keep their room on `/openings` and `/games`** (2026-12-31): "Review N" now always renders in a fixed-width slot (empty when nothing is due) and the ✓ is always drawn, hidden until earned — the same rule as the stars, so a card never rewraps when a mark appears. Worth one in-browser look, especially at phone width, where the reserved slot narrows descriptions.
 - **The editor's board sits where every other board sits** (2026-12-31): the editor now uses BoardPage + BoardLayout like every other board screen — the board under the back link, all controls in the sidebar (which scrolls when they are taller than the board); on screens too narrow for the sidebar beside the board, the page scrolls instead of clipping. Worth one in-browser look at 1366×768 and at phone width.
 - **Back after a reload lands on the lobby** (2026-12-31): the trainer clears the history entry's `openingPhase` with `replaceState` when it opens on the lobby, so Back from a mode opened after a reload no longer returns to the interrupted mode. Worth one in-browser check: reload inside a mode, open another, press Back.
 - **Greco Mate** and **Greco Greek Gift**: their PGNs were fixed and both now play to the end.

@@ -44,9 +44,7 @@
 {#snippet gameCard(game: ModelGame, title: string, description: string)}
   <LinkCard href="/games/{game.id}" {title} {description}>
     {#snippet aside()}
-      {#if dueCounts.has(game.id)}
-        <span class="due">Review {dueCounts.get(game.id)}</span>
-      {/if}
+      <span class="due">{#if dueCounts.has(game.id)}Review {dueCounts.get(game.id)}{/if}</span>
       <StarRating stars={bestStars.get(game.id) ?? 0} size="sm" />
       <!-- Its room is kept until it's learned, so the stars don't move -->
       <span class={['done', !knownIds.has(game.id) && 'not-yet']} role="img" aria-label="Learned">&#10003;</span>
@@ -84,7 +82,11 @@
     visibility: hidden;
   }
 
+  /* The room is kept whether or not there is anything due */
   .due {
+    display: inline-block;
+    min-width: 5.5rem;
+    text-align: right;
     color: var(--ink-muted);
     font-size: var(--size-secondary);
     white-space: nowrap;
