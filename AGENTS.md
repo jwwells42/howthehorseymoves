@@ -425,6 +425,7 @@ Times are avg ms/move on a dev desktop (measured 2026-11-17; the older numbers w
 
 ## Workflow
 
+- The teacher's current plan, task list and open decisions live in `HUMANS.md` — read it before planning work, and update it (its Done section) as tasks land
 - After completing a task, always offer to commit and push so Vercel can deploy
 - Run `npm run build` before committing to catch errors early
 - Run `npm run check` to catch type errors and Svelte warnings that the build doesn't flag

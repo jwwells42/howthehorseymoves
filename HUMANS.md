@@ -6,6 +6,12 @@ AGENTS.md is for agents. This file is for you: the words to write, the homework,
 
 # Overhaul plan (draft, 2026-12-31 — edit freely)
 
+**Status 2026-12-31:** Phase 0 done — the set-stars rule is decided (no code
+change needed) and all three UI fixes are pushed (dd7c010 back-after-reload,
+d235a04 editor board, 5306984 card marks), each waiting on one in-browser
+check (see Done below). Next up: Phase 1, material & defending, Levels 2–3
+first. Phase 2 and the pending decisions below are untouched.
+
 Agreed with the agent: **foundations first**, **new content always becomes new
 sets/stops/ids** (never append to an existing set, never rename ids — they are
 localStorage keys), first content gap = **material & defending**.
