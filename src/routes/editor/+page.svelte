@@ -1,24 +1,22 @@
 <script lang="ts">
   import PuzzleEditor from '$lib/components/editor/PuzzleEditor.svelte';
+  import BoardPage from '$lib/components/board/BoardPage.svelte';
 </script>
 
-<main class="page">
-  <a href="/study" class="back-link">&larr; Back to study</a>
-  <PuzzleEditor />
-</main>
+<div class="editor-page">
+  <BoardPage back={{ href: '/study', label: 'Back to study' }}>
+    <PuzzleEditor />
+  </BoardPage>
+</div>
 
 <style>
-  /* The same column as every other page */
-  .page {
-    max-width: calc(var(--column) + 2 * var(--gutter));
-    margin: 0 auto;
-    padding: 1.5rem var(--gutter);
+  /* The editor's controls are long: on screens too narrow for the sidebar
+     beside the board, let the page scroll instead of clipping them
+     (BoardPage never scrolls while it holds a board) */
+  @media (max-width: 899px) {
+    .editor-page :global(main.board-page:has(.board-layout)) {
+      height: auto;
+      overflow: visible;
+    }
   }
-  .back-link {
-    font-size: var(--size-secondary);
-    color: var(--ink-muted);
-    display: inline-block;
-    margin-bottom: 1rem;
-  }
-  .back-link:hover { color: var(--ink); }
 </style>

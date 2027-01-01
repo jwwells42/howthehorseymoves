@@ -5,6 +5,7 @@
   import type { Arrow } from '$lib/logic/pgn';
   import { LICHESS_MARKS, MARK, highlight, type SquareHighlight } from '$lib/board-marks';
   import Board from '$lib/components/board/Board.svelte';
+  import BoardLayout from '$lib/components/board/BoardLayout.svelte';
   import Wall from '$lib/components/board/Wall.svelte';
   import Button from '$lib/components/ui/Button.svelte';
   import Choice from '$lib/components/ui/Choice.svelte';
@@ -326,200 +327,211 @@ ${position.join(',\n')},
   }
 </script>
 
-<div class="editor">
-  <h1 class="heading">Puzzle Editor</h1>
-
-  <Choice
-    label="Puzzle type"
-    options={[
-      { value: 'route', label: 'Route' },
-      { value: 'position', label: 'Position' },
-    ]}
-    bind:value={() => mode, switchMode}
-  />
-
-  <!-- Toolbar: one row -->
-  {#if mode === 'route'}
-    <div class="toolbar">
-      {#each ALL_PIECES as p}
-        <button class={['tool-btn', routeTool === p && 'active']} onclick={() => { routeTool = p; }}>
-          <img src="/pieces/w{p}.svg" alt={p} class="tool-icon" />
-        </button>
-      {/each}
-
-      <span class="divider"></span>
-
-      <button class={['tool-btn', routeTool === 'wall' && 'active']} onclick={() => routeTool = 'wall'} aria-label="Wall">
-        <svg viewBox="12 12 76 76" class="tool-icon" aria-hidden="true">
-          <Wall x={0} y={0} size={100} />
-        </svg>
-      </button>
-      <button class={['tool-btn', routeTool === 'star' && 'active']} onclick={() => routeTool = 'star'} aria-label="Star">
-        <span class="star-icon">&#9733;</span>
-      </button>
-      <button class={['tool-btn', routeTool === 'arrow' && 'active']} onclick={() => { routeTool = 'arrow'; arrowStart = null; }} aria-label="Arrow">
-        <span class="arrow-icon">&rarr;</span>
-      </button>
-      <button class={['tool-btn', routeTool === 'erase' && 'active']} onclick={() => routeTool = 'erase'} aria-label="Erase">
-        <span class="erase-icon">&#10005;</span>
-      </button>
-      <div class="clear">
-        <Button onclick={clearBoard}>Clear</Button>
-      </div>
+<BoardLayout>
+  {#snippet boardArea()}
+    <div class="board">
+      <Board
+        board={editorBoard}
+        label="Puzzle editor board"
+        playableColors={[]}
+        onSquareClick={handleClick}
+        targets={mode === 'route' ? targets : []}
+        obstacles={mode === 'route' ? obstacles : []}
+        highlights={editorHighlights}
+        {arrows}
+      />
     </div>
-  {:else}
-    <div class="toolbar">
-      {#each ALL_PIECES as p}
-        <button class={['tool-btn', posTool === p && 'active']} onclick={() => { posTool = p; }}>
-          <img src="/pieces/{posColor}{p}.svg" alt={p} class="tool-icon" />
-        </button>
-      {/each}
+  {/snippet}
 
-      <span class="divider"></span>
+  {#snippet sidebarArea()}
+    <div class="editor">
+      <h1 class="heading">Puzzle Editor</h1>
 
-      <button
-        class={['tool-btn', 'color-toggle']}
-        onclick={() => posColor = posColor === 'w' ? 'b' : 'w'}
-        aria-label="Toggle piece color"
-      >
-        <span class={['color-swatch', posColor === 'w' ? 'white' : 'black']}></span>
-        <span class="tool-text-sm">{posColor === 'w' ? 'White' : 'Black'}</span>
-      </button>
-      <button class={['tool-btn', posTool === 'arrow' && 'active']} onclick={() => { posTool = 'arrow'; arrowStart = null; }} aria-label="Arrow">
-        <span class="arrow-icon">&rarr;</span>
-      </button>
-      <button class={['tool-btn', posTool === 'erase' && 'active']} onclick={() => posTool = 'erase'} aria-label="Erase">
-        <span class="erase-icon">&#10005;</span>
-      </button>
-      <div class="clear">
-        <Button onclick={clearBoard}>Clear</Button>
-      </div>
-    </div>
-  {/if}
+      <Choice
+        label="Puzzle type"
+        options={[
+          { value: 'route', label: 'Route' },
+          { value: 'position', label: 'Position' },
+        ]}
+        bind:value={() => mode, switchMode}
+      />
 
-  <!-- Arrow color picker (shown when arrow tool active) -->
-  {#if (mode === 'route' && routeTool === 'arrow') || (mode === 'position' && posTool === 'arrow')}
-    <div class="arrow-controls">
-      <span>
-        {arrowStart ? `${arrowStart} →` : ''}
-      </span>
-      <div class="arrow-colors">
-        {#each ARROW_COLORS as [name, color]}
-          <button
-            class={['color-dot', arrowColor === color && 'color-dot-active']}
-            style:background={color}
-            onclick={() => arrowColor = color}
-            aria-label="{name} arrow"
-          ></button>
-        {/each}
-      </div>
-    </div>
-  {/if}
+      <!-- Toolbar: one row -->
+      {#if mode === 'route'}
+        <div class="toolbar">
+          {#each ALL_PIECES as p}
+            <button class={['tool-btn', routeTool === p && 'active']} onclick={() => { routeTool = p; }}>
+              <img src="/pieces/w{p}.svg" alt={p} class="tool-icon" />
+            </button>
+          {/each}
 
-  <div class="board">
-    <Board
-      board={editorBoard}
-      label="Puzzle editor board"
-      playableColors={[]}
-      onSquareClick={handleClick}
-      targets={mode === 'route' ? targets : []}
-      obstacles={mode === 'route' ? obstacles : []}
-      highlights={editorHighlights}
-      {arrows}
-    />
-  </div>
+          <span class="divider"></span>
 
-  <!-- Arrow list -->
-  {#if arrows.length > 0}
-    <div class="arrow-list">
-      <span class="arrow-list-label">Arrows:</span>
-      {#each arrows as arrow, i}
-        <span class="arrow-tag" style:border-color={arrow.color}>
-          <span class="arrow-tag-dot" style:background={arrow.color}></span>
-          {arrow.from}&rarr;{arrow.to}
-          <button class="arrow-tag-x" onclick={() => removeArrow(i)} aria-label="Remove arrow">&times;</button>
-        </span>
-      {/each}
-    </div>
-  {/if}
-
-  <!-- Metadata -->
-  <div class="meta-row">
-    <label class="meta-label">
-      ID
-      <input type="text" bind:value={puzzleId} placeholder={mode === 'route' ? 'rook-XX' : 'checkmate-XX'} class="meta-input" />
-    </label>
-  </div>
-
-  <!-- Mode-specific controls -->
-  {#if mode === 'route'}
-    <div class="solution-info">
-      {#if !studentSquare || targets.length === 0}
-        <!-- Nothing to solve yet -->
-      {:else if routeResult}
-        <p class="solution-text">
-          Solution: {routeResult.solution.join(' → ')} ({routeResult.moves} move{routeResult.moves !== 1 ? 's' : ''})
-        </p>
-        <p class="stars-text">
-          Stars: 3★ ≤ {routeResult.moves} &nbsp; 2★ ≤ {routeResult.moves + 1} &nbsp; 1★ ≤ {routeResult.moves + 2}
-        </p>
+          <button class={['tool-btn', routeTool === 'wall' && 'active']} onclick={() => routeTool = 'wall'} aria-label="Wall">
+            <svg viewBox="12 12 76 76" class="tool-icon" aria-hidden="true">
+              <Wall x={0} y={0} size={100} />
+            </svg>
+          </button>
+          <button class={['tool-btn', routeTool === 'star' && 'active']} onclick={() => routeTool = 'star'} aria-label="Star">
+            <span class="star-icon">&#9733;</span>
+          </button>
+          <button class={['tool-btn', routeTool === 'arrow' && 'active']} onclick={() => { routeTool = 'arrow'; arrowStart = null; }} aria-label="Arrow">
+            <span class="arrow-icon">&rarr;</span>
+          </button>
+          <button class={['tool-btn', routeTool === 'erase' && 'active']} onclick={() => routeTool = 'erase'} aria-label="Erase">
+            <span class="erase-icon">&#10005;</span>
+          </button>
+          <div class="clear">
+            <Button onclick={clearBoard}>Clear</Button>
+          </div>
+        </div>
       {:else}
-        <p class="error-text">✗</p>
-      {/if}
-    </div>
-  {:else}
-    <div class="pos-controls">
-      <div class="pos-row">
-        <label class="meta-label">
-          Player piece
-          <select bind:value={posPlayerPiece} class="meta-input">
-            {#each ALL_PIECES as p}
-              <option value={p}>{p}</option>
-            {/each}
-          </select>
-        </label>
-        <label class="meta-label">
-          Mode
-          <select bind:value={posMode} class="meta-input">
-            <option value="checkmate">Checkmate</option>
-            <option value="reach-target">Reach Target</option>
-          </select>
-        </label>
-        <label class="meta-label">
-          Max moves
-          <input type="number" bind:value={posMaxMoves} min={1} max={10} class="meta-input" />
-        </label>
-      </div>
-      <label class="meta-label">
-        Solution squares
-        <input type="text" bind:value={posSolution} placeholder="e.g. e7 e8" class="meta-input" />
-      </label>
-      {#if posMode === 'reach-target'}
-        <label class="meta-label">
-          Target squares
-          <input type="text" bind:value={posTargets} placeholder="e.g. e8" class="meta-input" />
-        </label>
-      {/if}
-    </div>
-  {/if}
+        <div class="toolbar">
+          {#each ALL_PIECES as p}
+            <button class={['tool-btn', posTool === p && 'active']} onclick={() => { posTool = p; }}>
+              <img src="/pieces/{posColor}{p}.svg" alt={p} class="tool-icon" />
+            </button>
+          {/each}
 
-  <!-- Output -->
-  {#if (mode === 'route' && studentSquare && targets.length > 0) || (mode === 'position' && positionPieces.size > 0)}
-    <div class="output-section">
-      <div class="output-header">
-        <span class="output-label">Puzzle JSON</span>
-        <Button onclick={copyOutput}>{copied ? 'Copied!' : 'Copy'}</Button>
+          <span class="divider"></span>
+
+          <button
+            class={['tool-btn', 'color-toggle']}
+            onclick={() => posColor = posColor === 'w' ? 'b' : 'w'}
+            aria-label="Toggle piece color"
+          >
+            <span class={['color-swatch', posColor === 'w' ? 'white' : 'black']}></span>
+            <span class="tool-text-sm">{posColor === 'w' ? 'White' : 'Black'}</span>
+          </button>
+          <button class={['tool-btn', posTool === 'arrow' && 'active']} onclick={() => { posTool = 'arrow'; arrowStart = null; }} aria-label="Arrow">
+            <span class="arrow-icon">&rarr;</span>
+          </button>
+          <button class={['tool-btn', posTool === 'erase' && 'active']} onclick={() => posTool = 'erase'} aria-label="Erase">
+            <span class="erase-icon">&#10005;</span>
+          </button>
+          <div class="clear">
+            <Button onclick={clearBoard}>Clear</Button>
+          </div>
+        </div>
+      {/if}
+
+      <!-- Arrow color picker (shown when arrow tool active) -->
+      {#if (mode === 'route' && routeTool === 'arrow') || (mode === 'position' && posTool === 'arrow')}
+        <div class="arrow-controls">
+          <span>
+            {arrowStart ? `${arrowStart} →` : ''}
+          </span>
+          <div class="arrow-colors">
+            {#each ARROW_COLORS as [name, color]}
+              <button
+                class={['color-dot', arrowColor === color && 'color-dot-active']}
+                style:background={color}
+                onclick={() => arrowColor = color}
+                aria-label="{name} arrow"
+              ></button>
+            {/each}
+          </div>
+        </div>
+      {/if}
+
+      <!-- Arrow list -->
+      {#if arrows.length > 0}
+        <div class="arrow-list">
+          <span class="arrow-list-label">Arrows:</span>
+          {#each arrows as arrow, i}
+            <span class="arrow-tag" style:border-color={arrow.color}>
+              <span class="arrow-tag-dot" style:background={arrow.color}></span>
+              {arrow.from}&rarr;{arrow.to}
+              <button class="arrow-tag-x" onclick={() => removeArrow(i)} aria-label="Remove arrow">&times;</button>
+            </span>
+          {/each}
+        </div>
+      {/if}
+
+      <!-- Metadata -->
+      <div class="meta-row">
+        <label class="meta-label">
+          ID
+          <input type="text" bind:value={puzzleId} placeholder={mode === 'route' ? 'rook-XX' : 'checkmate-XX'} class="meta-input" />
+        </label>
       </div>
-      <pre class="output-code">{outputCode}</pre>
+
+      <!-- Mode-specific controls -->
+      {#if mode === 'route'}
+        <div class="solution-info">
+          {#if !studentSquare || targets.length === 0}
+            <!-- Nothing to solve yet -->
+          {:else if routeResult}
+            <p class="solution-text">
+              Solution: {routeResult.solution.join(' → ')} ({routeResult.moves} move{routeResult.moves !== 1 ? 's' : ''})
+            </p>
+            <p class="stars-text">
+              Stars: 3★ ≤ {routeResult.moves} &nbsp; 2★ ≤ {routeResult.moves + 1} &nbsp; 1★ ≤ {routeResult.moves + 2}
+            </p>
+          {:else}
+            <p class="error-text">✗</p>
+          {/if}
+        </div>
+      {:else}
+        <div class="pos-controls">
+          <div class="pos-row">
+            <label class="meta-label">
+              Player piece
+              <select bind:value={posPlayerPiece} class="meta-input">
+                {#each ALL_PIECES as p}
+                  <option value={p}>{p}</option>
+                {/each}
+              </select>
+            </label>
+            <label class="meta-label">
+              Mode
+              <select bind:value={posMode} class="meta-input">
+                <option value="checkmate">Checkmate</option>
+                <option value="reach-target">Reach Target</option>
+              </select>
+            </label>
+            <label class="meta-label">
+              Max moves
+              <input type="number" bind:value={posMaxMoves} min={1} max={10} class="meta-input" />
+            </label>
+          </div>
+          <label class="meta-label">
+            Solution squares
+            <input type="text" bind:value={posSolution} placeholder="e.g. e7 e8" class="meta-input" />
+          </label>
+          {#if posMode === 'reach-target'}
+            <label class="meta-label">
+              Target squares
+              <input type="text" bind:value={posTargets} placeholder="e.g. e8" class="meta-input" />
+            </label>
+          {/if}
+        </div>
+      {/if}
+
+      <!-- Output -->
+      {#if (mode === 'route' && studentSquare && targets.length > 0) || (mode === 'position' && positionPieces.size > 0)}
+        <div class="output-section">
+          <div class="output-header">
+            <span class="output-label">Puzzle JSON</span>
+            <Button onclick={copyOutput}>{copied ? 'Copied!' : 'Copy'}</Button>
+          </div>
+          <pre class="output-code">{outputCode}</pre>
+        </div>
+      {/if}
     </div>
-  {/if}
-</div>
+  {/snippet}
+</BoardLayout>
 
 <style>
   .editor {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+    /* The sidebar scrolls when the controls are taller than the board */
+    width: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
   }
 
   .heading {
@@ -674,7 +686,7 @@ ${position.join(',\n')},
     color: var(--wrong-text);
   }
 
-  /* The same size as every other board; the editor's page scrolls */
+  /* The same size as every other board */
   .board {
     width: var(--board-size);
     max-width: 100%;

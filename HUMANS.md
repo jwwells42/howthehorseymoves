@@ -18,7 +18,7 @@ localStorage keys), first content gap = **material & defending**.
    so every student who had finished a set dropped to 0 stars.
 2. **UI rule violations to fix** (small, each its own deployable slice):
    - The editor's board sits lower than every other board (260 px vs 108 px
-     from the top at 1366×768)
+     from the top at 1366×768) — DONE 2026-12-31
    - Card marks that come and go on `/openings` and `/games` (Review N, ✓) can
      change a card's height — breaks the "nothing moves" rule
    - Back after a reload in an opening/game returns to the old mode, not the lobby — DONE 2026-12-31
@@ -244,9 +244,6 @@ pages of board-vision exercises), the bitbase-backed endgame trainers, the
 
 # For Claude
 
-- **The editor's board is lower than every other board** (260 px from the
-  top at 1366×768, against 108 everywhere else): something sits above it.
-  Every other board screen puts the rest in the sidebar.
 - **CLAUDE.md doesn't match the nav**: it lists Learn, Tactics, Checkmates,
   Endings, Play, Vision; the nav is Learn, Tactics, Study, Play, Vision. The
   `/study` and `/practice` hubs aren't described.
@@ -340,6 +337,7 @@ stars on the device (`{key}-best`, `{key}-best-stars`, e.g.
 
 # Done
 
+- **The editor's board sits where every other board sits** (2026-12-31): the editor now uses BoardPage + BoardLayout like every other board screen — the board under the back link, all controls in the sidebar (which scrolls when they are taller than the board); on screens too narrow for the sidebar beside the board, the page scrolls instead of clipping. Worth one in-browser look at 1366×768 and at phone width.
 - **Back after a reload lands on the lobby** (2026-12-31): the trainer clears the history entry's `openingPhase` with `replaceState` when it opens on the lobby, so Back from a mode opened after a reload no longer returns to the interrupted mode. Worth one in-browser check: reload inside a mode, open another, press Back.
 - **Greco Mate** and **Greco Greek Gift**: their PGNs were fixed and both now play to the end.
 - **Lucena, Philidor, Réti, Wrong Bishop, Pawn Races**: each is an endings set on `/endings` and on the path. Philidor and Wrong Bishop use the "hold the draw" trainer.
