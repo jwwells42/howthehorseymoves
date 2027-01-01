@@ -4,6 +4,60 @@ AGENTS.md is for agents. This file is for you: the words to write, the homework,
 
 ---
 
+# Overhaul plan (draft, 2026-12-31 — edit freely)
+
+Agreed with the agent: **foundations first**, **new content always becomes new
+sets/stops/ids** (never append to an existing set, never rename ids — they are
+localStorage keys), first content gap = **material & defending**.
+
+## Phase 0 — foundations (before any content)
+
+1. **Set-stars rule: decided, no code change.** New content always gets its own
+   set. This is what sent students back to Rook: the tours were appended to the
+   piece sets, and set stars are all-or-nothing (0 until every puzzle is done),
+   so every student who had finished a set dropped to 0 stars.
+2. **UI rule violations to fix** (small, each its own deployable slice):
+   - The editor's board sits lower than every other board (260 px vs 108 px
+     from the top at 1366×768)
+   - Card marks that come and go on `/openings` and `/games` (Review N, ✓) can
+     change a card's height — breaks the "nothing moves" rule
+   - Back after a reload in an opening/game returns to the old mode, not the lobby
+3. Re-check the rook-restart reports on the ground with this mechanism in mind.
+
+## Phase 1 — content, one level at a time
+
+First gap: **material & defending** (the homework's biggest gap). New sets and
+stops in the empty spiral slots, easiest first:
+
+- Levels 2–3: taking a piece left undefended, saving an attacked piece, piece values
+- Levels 3–4: counting attackers and defenders (is the capture safe?)
+- Levels 4–6: stopping a mate threat
+- Levels 5–8: getting out of a fork, getting out of a pin
+
+Each slice: new puzzle-set file + registry entry + curriculum stop + tests,
+then `npm run check`, `npm test`, `npm run build`, push, and the teacher tests
+with students before the next slice. `src/curriculum.test.ts` guards level fit
+(at most 9 cards, bot last).
+
+Then, in homework order: rules & notation, openings on the path L7–14
+(decision pending below), the tactics list, the endings gaps.
+
+## Phase 2 — UI wants (after content settles)
+
+- Smartboard touch-drawing (hold-then-drag arrows and circles) — the #1 wanted
+- Trainer history/records (per-round scores, not just the best)
+- Hub cleanup and the "Rook Ladder" rename — decisions pending below
+- No visual redesign: `src/design.test.ts` enforces the deliberate system
+
+## Pending decisions (see Homework → Decisions below)
+
+- Openings on the path after Level 6?
+- 18 stops that never get a ✓ (path openings, model games, Knight Routes, Knight Gauntlet)
+- `/practice` and `/checkmates` hubs: keep, fold, or remove?
+- "Rook Ladder" is two things — rename one?
+
+---
+
 # Homework
 
 Everything still to do, in one place: what needs the teacher (positions,
